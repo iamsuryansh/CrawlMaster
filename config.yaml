@@ -1,0 +1,41 @@
+project:
+  name: "CrawlMaster"
+  region: "us-east-1"
+
+crawler_settings:
+  concurrency_limit: 50       # Max parallel browser instances
+  politeness_delay_ms: 1000   # Delay per domain to avoid 429s
+  user_agent: "CrawlMasterBot/1.0"
+  max_depth: 3
+  timeout_seconds: 30
+  retry_attempts: 3
+
+infrastructure:
+  worker_type: "fargate"      # Serverless container execution
+  queue_type: "sqs_fifo"      # Ensures URL processing order
+  storage: "s3_data_lake"
+  vpc_cidr: "10.0.0.0/16"
+  use_spot_instances: true    # 70% cost savings
+
+indexing:
+  engine: "opensearch"        # AWS OpenSearch for full-text search
+  enabled: true
+  batch_size: 100
+
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  ttl_seconds: 86400          # 24-hour deduplication window
+
+aws:
+  sqs_queue_name: "crawlmaster-queue.fifo"
+  sqs_dlq_name: "crawlmaster-dlq.fifo"
+  s3_bucket_name: "crawlmaster-data-lake"
+  opensearch_domain: "crawlmaster-search"
+  ecs_cluster_name: "crawlmaster-workers"
+  
+monitoring:
+  cloudwatch_enabled: true
+  metrics_namespace: "CrawlMaster"
+  log_retention_days: 30
